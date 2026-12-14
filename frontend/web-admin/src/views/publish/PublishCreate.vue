@@ -32,7 +32,7 @@
                 :color="device.status === 1 ? 'green' : 'default'"
                 style="margin-left: 8px;"
               >
-                {{ device.status === 1 ? t('device.online') : t('device.offline') }}
+                {{ deviceStatus(device.status) }}
               </a-tag>
             </a-select-option>
           </a-select>
@@ -74,7 +74,7 @@
             :min="1"
             :max="3600"
           />
-          <span style="margin-left: 8px; color: #909399;">{{ t('common.seconds') }}</span>
+          <span style="margin-left: 8px; color: #909399;">{{ t('common.seconds', form.playInterval) }}</span>
         </a-form-item>
 
         <!-- 定时发布 -->
@@ -107,11 +107,11 @@
     <a-modal v-model:open="showMaterialDialog" :title="t('publish.selectMaterial')" width="70%" @ok="confirmMaterialSelect">
       <div class="material-dialog-content">
         <div class="filter-bar">
-          <a-select v-model:value="dialogFilterType" :placeholder="t('content.materialType')" allowClear style="width: 120px" @change="fetchMaterials">
+          <a-select v-model:value="dialogFilterType" :placeholder="t('content.materialType')" allowClear style="width: 148px" @change="fetchMaterials">
             <a-select-option value="">{{ t('common.all') }}</a-select-option>
-            <a-select-option value="IMAGE">{{ t('content.image') }}</a-select-option>
-            <a-select-option value="VIDEO">{{ t('content.video') }}</a-select-option>
-            <a-select-option value="PDF">{{ t('content.pdf') }}</a-select-option>
+            <a-select-option value="image">{{ t('content.image') }}</a-select-option>
+            <a-select-option value="video">{{ t('content.video') }}</a-select-option>
+            <a-select-option value="pdf">{{ t('content.pdf') }}</a-select-option>
           </a-select>
           <a-button type="link" @click="goToMaterialUpload">
             <UploadOutlined />
@@ -130,13 +130,13 @@
             >
               <div class="material-preview">
                 <a-image
-                  v-if="item.type === 'IMAGE'"
-                  :src="item.thumbnailUrl || item.url"
+                  v-if="item.type === 'image'"
+                  :src="item.thumbnailUrl || item.originalUrl"
                   style="width: 100%; height: 100%; object-fit: cover;"
                 />
                 <div v-else class="type-preview">
                   <FileTextOutlined />
-                  <span>{{ item.type }}</span>
+                  <span>{{ t(`material.${item.type}`) }}</span>
                 </div>
                 <div class="select-mark" v-if="tempSelectedIds.includes(item.id) || form.materialIds.includes(item.id)">
                   <CheckOutlined />
@@ -170,6 +170,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { message, type FormInstance } from 'ant-design-vue'
 import { PlusOutlined, HolderOutlined, CheckOutlined, FileTextOutlined, UploadOutlined } from '@ant-design/icons-vue'
 import { useI18n } from 'vue-i18n'
+import { deviceStatus, formatSize, validationMessage } from '@/locales/format'
 import { useDeviceStore } from '@/store/device'
 import { useMaterialStore } from '@/store/material'
 import { publishApi } from '@/api/publish'
@@ -196,10 +197,10 @@ const form = reactive({
 
 const rules = {
   deviceIds: [
-    { required: true, message: t('publish.selectDeviceRequired') }
+    { required: true, message: validationMessage('publish.selectDeviceRequired') }
   ],
   materialIds: [
-    { required: true, message: t('publish.selectMaterialRequired') }
+    { required: true, message: validationMessage('publish.selectMaterialRequired') }
   ]
 }
 
@@ -212,12 +213,6 @@ const tempSelectedIds = ref<number[]>([])
 
 function disabledDate(current: dayjs.Dayjs) {
   return current && current < dayjs().startOf('day')
-}
-
-function formatSize(bytes: number) {
-  if (bytes < 1024) return bytes + ' B'
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
-  return (bytes / 1024 / 1024).toFixed(1) + ' MB'
 }
 
 function getMaterialName(id: number) {

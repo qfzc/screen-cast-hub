@@ -3,24 +3,23 @@ import zhCN from './zh-CN'
 import enUS from './en-US'
 
 export type MessageSchema = typeof zhCN
+export type AppLocale = 'zh-CN' | 'en-US'
 
 const STORAGE_KEY = 'app-language'
 
-// 获取存储的语言或默认语言
-function getDefaultLocale(): string {
-  const stored = localStorage.getItem(STORAGE_KEY)
-  if (stored && (stored === 'zh-CN' || stored === 'en-US')) {
-    return stored
-  }
-  // 根据浏览器语言判断
-  const browserLang = navigator.language || (navigator as any).userLanguage
-  if (browserLang && browserLang.toLowerCase().includes('zh')) {
-    return 'zh-CN'
-  }
-  return 'en-US'
+export function isLocale(value: unknown): value is AppLocale {
+  return value === 'zh-CN' || value === 'en-US'
 }
 
-const i18n = createI18n<[MessageSchema], 'zh-CN' | 'en-US'>({
+function getDefaultLocale(): AppLocale {
+  const stored = localStorage.getItem(STORAGE_KEY)
+  if (isLocale(stored)) return stored
+
+  const language = navigator.languages?.find(lang => /^(zh|en)(-|$)/i.test(lang)) || navigator.language
+  return /^zh(-|$)/i.test(language) ? 'zh-CN' : 'en-US'
+}
+
+const i18n = createI18n<[MessageSchema], AppLocale, false>({
   legacy: false,
   locale: getDefaultLocale(),
   fallbackLocale: 'zh-CN',
@@ -30,14 +29,13 @@ const i18n = createI18n<[MessageSchema], 'zh-CN' | 'en-US'>({
   }
 })
 
-export function setLocale(locale: 'zh-CN' | 'en-US'): void {
+export function setLocale(locale: AppLocale): void {
   i18n.global.locale.value = locale
   localStorage.setItem(STORAGE_KEY, locale)
-  document.querySelector('html')?.setAttribute('lang', locale)
 }
 
-export function getLocale(): 'zh-CN' | 'en-US' {
-  return i18n.global.locale.value as 'zh-CN' | 'en-US'
+export function getLocale(): AppLocale {
+  return i18n.global.locale.value
 }
 
 export default i18n

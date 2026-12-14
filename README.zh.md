@@ -1,8 +1,8 @@
-# Screen Cast Hub - 智屏管理系统
+# Screen Cast Hub · Android TV 开源数字标牌与多屏管理系统
 
-[English](./README.en.md) | **简体中文**
+[English](./README.md) | **简体中文**
 
-> 面向企业展厅、门店展示等场景的多屏内容管理系统
+> 自建数字标牌系统，用网页管理门店、展厅和办公区的 Android TV，远程发布图片、视频和 PDF 播放列表。
 
 ## 💡 自建 vs 云服务
 
@@ -15,24 +15,17 @@
 
 ## 产品简介
 
-**"一屏一码，扫码即管"** 的轻量化设备管理方案。
+在门店更换电子菜单，或在多个展厅同步更新产品视频，都可以从同一个管理后台完成。电视将素材下载到本地播放，发布后即可断开电脑或手机。
 
 ### 核心特性
 
-- 📱 **扫码绑定** - TV端显示二维码，后台扫码即可绑定设备
-- 📤 **远程发布** - 支持图片、视频、PPT、PDF等多种素材远程发布
-- 🔄 **自动转码** - PPT自动转换为PDF，TV端直接播放 (开发中)
-- 💾 **本地播放** - 内容下发后本地存储，无需手机在线
-- 📊 **多屏管理** - 统一管理多个设备，分组展示
+- **设备绑定** · 将电视显示的绑定码输入控制台，为每块屏幕命名并查看在线状态。
+- **素材管理** · 上传图片、视频和 PDF。配置 Gotenberg 后，服务端可将 PowerPoint 文件转换为 PDF。
+- **播放列表** · 拖动素材排序，设置播放时长、循环模式与转场效果。
+- **多屏发布** · 一次选择多台设备下发内容，在发布记录中查看任务状态。
+- **中英双语** · 公开首页和管理后台支持简体中文和英文，切换后台语言时保留当前编辑内容。
 
-### 与传统投屏的区别
-
-| 对比项 | 本方案 | 传统投屏(AirPlay/DLNA) |
-|--------|--------|----------------------|
-| 手机依赖 | 内容下发后可离线 | 需保持在线 |
-| 多设备管理 | 集中式管理 | 点对点，难管理 |
-| 文档支持 | PPT自动转PDF播放 | 不支持或体验差 |
-| 网络要求 | 仅下发时需要 | 持续需要 |
+[快速开始](#快速开始) · [系统截图](#系统截图) · [公开站点部署](#公开站点部署)
 
 ---
 
@@ -54,8 +47,8 @@
 <img src="./assets/setting.png" alt="系统设置" width="600" />
 
 ### TV
-<img src="./assets/tv_bind.png" alt="绑定码" width="600" />
-<img src="./assets/tv_switch.png" alt="播放" width="600" />
+<img src="./assets/tv_bind.png" alt="Android TV 播放器显示设备绑定码" width="600" />
+<img src="./assets/tv_switch.png" alt="电视轮播山景与城市夜景图片" width="600" />
 
 ---
 
@@ -64,8 +57,9 @@
 ```
 screen-cast-hub/
 ├── backend/           # 后端服务 (Spring Boot 单体应用)
-├── android-tv/        # Android TV 客户端 (Java)
-├── web-admin/         # PC 管理后台 (Vue 3 + Ant Design Vue)
+├── frontend/
+│   ├── android-tv/    # Android TV 播放器 (Java)
+│   └── web-admin/     # 双语产品页与管理后台 (Vue 3 + Ant Design Vue)
 └── README.md
 ```
 
@@ -103,7 +97,7 @@ com.opencast.screencast/
 └── util/             # 工具类
 ```
 
-### PC 管理后台 (web-admin/)
+### 网页管理后台 (frontend/web-admin/)
 
 | 技术 | 版本 | 说明 |
 |------|------|------|
@@ -111,7 +105,7 @@ com.opencast.screencast/
 | Ant Design Vue | 4.2 | UI 组件库 |
 | Pinia | 2.1 | 状态管理 |
 | Vue Router | 4.2 | 路由 |
-| Vite | 5.0 | 构建工具 |
+| Vite | 6 | 构建工具 |
 | TypeScript | 5.6 | 类型支持 |
 | Axios | 1.6 | HTTP 客户端 |
 
@@ -122,13 +116,13 @@ com.opencast.screencast/
 - 内容发布（创建任务、查看记录）
 - 仪表盘（统计概览）
 
-**开发端口：** `5173`
+**开发端口：** `3000`
 
-### Android TV 客户端 (android-tv/)
+### Android TV 客户端 (frontend/android-tv/)
 
 | 技术 | 版本 | 说明 |
 |------|------|------|
-| Java | 8+ | 开发语言 |
+| Java | 17 | 开发语言 |
 | ExoPlayer | - | 视频播放 |
 | AndroidPdfViewer | - | PDF 播放 |
 | Glide | - | 图片加载 |
@@ -145,13 +139,15 @@ com.opencast.screencast/
 
 ## 快速开始
 
+以下各节均从仓库根目录开始。使用 JDK 17，网页端使用 Node.js 20 或更高版本。
+
 ### 1. 后端启动
 
 ```bash
 cd backend
 
-# 配置数据库
-# 修改 src/main/resources/application.yml
+# 用 sql/init.sql 初始化 MySQL 数据库
+# 在 src/main/resources/application-local.yaml 配置数据库、Redis 和对象存储
 
 # 启动
 mvn spring-boot:run
@@ -160,32 +156,35 @@ mvn spring-boot:run
 ### 2. PC 管理后台启动
 
 ```bash
-cd web-admin
+cd frontend/web-admin
 npm install
 npm run dev
 ```
 
-访问：http://localhost:5173
-
-
-访问：http://localhost:5174
+本地入口为[中文首页](http://localhost:3000/)、[英文首页](http://localhost:3000/en/)和[管理登录](http://localhost:3000/login)。
 
 ### 3. Android TV 构建
 
 ```bash
-cd android-tv
+cd frontend/android-tv
 ./gradlew assembleDebug
 ```
 
 ---
 
-## 开发计划
+## 公开站点部署
 
-### 待开发功能
+在 `frontend/web-admin` 目录构建，把示例域名换成对外提供网页的实际域名，保留协议，省略路径。
 
-| 功能 | 状态 | 说明 |
-|------|------|------|
-| PPT 转 PDF | 📋 计划中 | 集成 Gotenberg 服务，实现 PPT 自动转 PDF |
+```bash
+cd frontend/web-admin
+VITE_SITE_URL=https://signage.example.com npm run build:check
+npm run test:seo
+```
+
+Docker 构建时可通过 `--build-arg VITE_SITE_URL=https://signage.example.com` 传入同一地址。构建会生成中文 `/`、英文 `/en/`、双语互链、分享信息、`robots.txt` 和仅含两个公开页面的 `sitemap.xml`。未设置域名时使用站内相对链接，并省略站点地图。
+
+将 `dist/` 部署在站点根目录。请参照 [Nginx 配置](./frontend/web-admin/docker/default.conf)将登录和管理路由交给 `admin.html`，这些页面均带有 `noindex`。不存在的路径应返回 404。
 
 ---
 
@@ -199,7 +198,7 @@ cd android-tv
 
 ---
 
-## License
+## 许可证
 
 MIT
 

@@ -47,7 +47,7 @@
             <div class="material-info">
               <div class="material-name" :title="item.name">{{ item.name }}</div>
               <div class="material-meta">
-                <span class="type-tag">{{ item.type }}</span>
+                <span class="type-tag">{{ t(`material.${item.type}`) }}</span>
                 <span class="size-text">{{ formatSize(item.fileSize) }}</span>
               </div>
             </div>
@@ -124,6 +124,7 @@
 import { ref, onMounted } from 'vue'
 import { message, Modal } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
+import { formatSize } from '@/locales/format'
 import { UploadOutlined } from '@ant-design/icons-vue'
 
 const { t } = useI18n()
@@ -142,12 +143,6 @@ const selectedIds = ref<number[]>([])
 
 const previewVisible = ref(false)
 const previewMaterial = ref<Material | null>(null)
-
-function formatSize(bytes: number) {
-  if (bytes < 1024) return bytes + ' B'
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
-  return (bytes / 1024 / 1024).toFixed(1) + ' MB'
-}
 
 function getConversionStatusText(status: number) {
   const map: Record<number, string> = {
@@ -198,25 +193,30 @@ function handlePreview(material: Material) {
 async function handleDelete(id: number) {
   try {
     await materialStore.deleteMaterial(id)
-    message.success('删除成功')
+    message.success(t('material.deleteSuccess'))
   } catch (error: any) {
-    message.error(error.message || '删除失败')
+    message.error(error.message || t('material.deleteFailed'))
   }
 }
 
-async function handleBatchDelete() {
+function handleBatchDelete() {
+  const ids = [...selectedIds.value]
   Modal.confirm({
-    title: '批量删除',
-    content: `确定要删除选中的 ${selectedIds.value.length} 个素材吗？`,
-    okText: '确定',
-    cancelText: '取消',
+    title: t('material.batchDelete'),
+    content: t('material.batchDeleteConfirm', { count: ids.length }),
+    okText: t('common.confirm'),
+    cancelText: t('common.cancel'),
     onOk: async () => {
-      for (const id of selectedIds.value) {
-        await materialStore.deleteMaterial(id)
+      try {
+        for (const id of ids) {
+          await materialStore.deleteMaterial(id)
+          selectedIds.value = selectedIds.value.filter(selected => selected !== id)
+        }
+        message.success(t('material.batchDeleteSuccess'))
+        selectMode.value = false
+      } catch (error) {
+        message.error(error instanceof Error ? error.message : t('material.deleteFailed'))
       }
-      message.success('批量删除成功')
-      selectedIds.value = []
-      selectMode.value = false
     }
   })
 }

@@ -79,11 +79,11 @@
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'status'">
                 <a-tag :color="record.status === 1 ? 'green' : 'default'">
-                  {{ record.status === 1 ? t('device.online') : t('device.offline') }}
+                  {{ deviceStatus(record.status) }}
                 </a-tag>
               </template>
               <template v-if="column.key === 'lastHeartbeat'">
-                {{ formatTime(record.lastHeartbeat) }}
+                {{ formatTime(record.onlineAt) }}
               </template>
               <template v-if="column.key === 'action'">
                 <a-button type="link" @click="$router.push(`/device/${record.id}`)">
@@ -115,7 +115,7 @@
               <MaterialThumbnail :material="item" size="small" />
               <div class="material-info">
                 <div class="material-name">{{ item.name }}</div>
-                <div class="material-meta">{{ item.type }} · {{ formatSize(item.fileSize) }}</div>
+                <div class="material-meta">{{ t(`material.${item.type}`) }} · {{ formatSize(item.fileSize) }}</div>
               </div>
             </div>
             <a-empty v-if="recentMaterials.length === 0" :description="t('dashboard.noMaterials')" />
@@ -130,6 +130,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { deviceStatus, formatSize, formatTime } from '@/locales/format'
 import { DesktopOutlined, FolderOutlined, FileTextOutlined } from '@ant-design/icons-vue'
 import { useDeviceStore } from '@/store/device'
 import { useMaterialStore } from '@/store/material'
@@ -152,23 +153,12 @@ const stats = ref({
 const deviceColumns = computed(() => [
   { title: t('dashboard.deviceName'), dataIndex: 'name', key: 'name' },
   { title: t('common.status'), dataIndex: 'status', key: 'status', width: 100 },
-  { title: t('dashboard.lastHeartbeat'), dataIndex: 'lastHeartbeat', key: 'lastHeartbeat', width: 180 },
+  { title: t('dashboard.lastHeartbeat'), dataIndex: 'onlineAt', key: 'lastHeartbeat', width: 216 },
   { title: t('common.actions'), key: 'action', width: 100 }
 ])
 
 const recentDevices = ref<any[]>([])
 const recentMaterials = ref<any[]>([])
-
-function formatTime(time: string) {
-  if (!time) return '-'
-  return new Date(time).toLocaleString('zh-CN')
-}
-
-function formatSize(bytes: number) {
-  if (bytes < 1024) return bytes + ' B'
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
-  return (bytes / 1024 / 1024).toFixed(1) + ' MB'
-}
 
 onMounted(async () => {
   deviceLoading.value = true
@@ -182,7 +172,7 @@ onMounted(async () => {
     // 计算在线/离线设备
     const allDevices = deviceStore.devices
     stats.value.onlineDevices = allDevices.filter((d: any) => d.status === 1).length
-    stats.value.offlineDevices = allDevices.filter((d: any) => d.status === 0).length
+    stats.value.offlineDevices = allDevices.filter((d: any) => d.status === 2).length
   } finally {
     deviceLoading.value = false
   }

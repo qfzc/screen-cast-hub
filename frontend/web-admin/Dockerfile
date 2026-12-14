@@ -5,10 +5,12 @@ WORKDIR /build
 
 # Copy package files first for better caching
 COPY package*.json ./
-RUN npm ci --registry=https://registry.npmmirror.com
+RUN if [ -f package-lock.json ]; then npm ci --registry=https://registry.npmmirror.com; \
+    else npm install --no-audit --no-fund --registry=https://registry.npmmirror.com; fi
 
 # Copy source and build
 COPY . .
+ARG VITE_SITE_URL
 RUN npm run build
 
 # Runtime stage with nginx

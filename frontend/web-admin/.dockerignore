@@ -15,7 +15,6 @@ dist/
 
 # Docker
 Dockerfile
-docker/
 
 # Config
 .env

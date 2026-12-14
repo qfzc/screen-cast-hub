@@ -5,7 +5,7 @@ export interface Material {
   id: number
   name: string
   originalName?: string
-  type: 'IMAGE' | 'VIDEO' | 'PDF' | 'PPT'
+  type: 'image' | 'video' | 'pdf' | 'ppt'
   originalUrl: string
   convertedUrl?: string
   thumbnailUrl?: string

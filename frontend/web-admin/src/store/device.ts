@@ -1,4 +1,6 @@
 import { defineStore } from 'pinia'
+import { message } from 'ant-design-vue'
+import i18n from '@/locales'
 import { ref } from 'vue'
 import { deviceApi, type Device } from '@/api/device'
 
@@ -14,6 +16,8 @@ export const useDeviceStore = defineStore('device', () => {
       const res = await deviceApi.list(params)
       devices.value = res.data.list
       total.value = res.data.total
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : i18n.global.t('errors.request'))
     } finally {
       loading.value = false
     }

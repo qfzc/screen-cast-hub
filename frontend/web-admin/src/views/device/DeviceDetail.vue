@@ -25,7 +25,7 @@
           <div class="status-row">
             <span :class="['status-dot', device.status === 1 ? 'online' : 'offline']"></span>
             <a-tag :color="device.status === 1 ? 'success' : 'default'">
-              {{ device.status === 1 ? t('device.online') : t('device.offline') }}
+              {{ deviceStatus(device.status) }}
             </a-tag>
             <span class="heartbeat">
               <ClockCircleOutlined />
@@ -99,7 +99,7 @@
                   </a-tag>
                 </div>
                 <a-tag :color="getStatusColor(task.status)">
-                  {{ getStatusText(task.status) }}
+                  {{ taskStatus(task.status) }}
                 </a-tag>
               </div>
 
@@ -128,11 +128,11 @@
               <div class="task-info">
                 <div class="info-item">
                   <span class="info-label">{{ t('device.materialCount') }}</span>
-                  <span class="info-value">{{ task.items.length }} {{ t('common.items') }}</span>
+                  <span class="info-value">{{ t('publish.itemCount', { count: task.items.length }) }}</span>
                 </div>
                 <div class="info-item">
                   <span class="info-label">{{ t('device.playInterval') }}</span>
-                  <span class="info-value">{{ task.playInterval }} {{ t('common.seconds') }}</span>
+                  <span class="info-value">{{ t('common.duration', { count: task.playInterval }) }}</span>
                 </div>
                 <div class="info-item">
                   <span class="info-label">{{ t('device.createdAt') }}</span>
@@ -173,6 +173,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
+import { deviceStatus, formatTime, taskStatus } from '@/locales/format'
 import {
   ArrowLeftOutlined,
   ClockCircleOutlined,
@@ -184,7 +185,7 @@ import {
 
 const { t } = useI18n()
 import { useDeviceStore } from '@/store/device'
-import { publishApi, type DeviceTask, type TaskItem } from '@/api/publish'
+import { publishApi, type DeviceTask } from '@/api/publish'
 import type { Device } from '@/api/device'
 import MaterialThumbnail from '@/components/MaterialThumbnail.vue'
 
@@ -197,11 +198,6 @@ const taskLoading = ref(false)
 const device = ref<Device | null>(null)
 const deviceTasks = ref<DeviceTask[]>([])
 
-function formatTime(time?: string | null): string {
-  if (!time) return '-'
-  return new Date(time).toLocaleString('zh-CN')
-}
-
 function getStatusColor(status: number): string {
   const map: Record<number, string> = {
     0: 'warning',   // PENDING
@@ -211,17 +207,6 @@ function getStatusColor(status: number): string {
     4: 'default'    // CANCELLED
   }
   return map[status] || 'default'
-}
-
-function getStatusText(status: number): string {
-  const map: Record<number, string> = {
-    0: t('device.pending'),
-    1: t('device.published'),
-    2: t('device.playing'),
-    3: t('device.completed'),
-    4: t('device.cancelled')
-  }
-  return map[status] || t('publish.unknown')
 }
 
 function getPlayModeColor(mode: string): string {
@@ -252,7 +237,7 @@ async function fetchDeviceTasks(): Promise<void> {
     const res = await publishApi.getDeviceTasks(id)
     deviceTasks.value = res.data
   } catch (error: unknown) {
-    console.error('获取设备任务失败:', error)
+    message.error(error instanceof Error ? error.message : t('device.fetchTasksFailed'))
   } finally {
     taskLoading.value = false
   }

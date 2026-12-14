@@ -44,7 +44,7 @@ import {
 interface MaterialData {
   type?: string
   thumbnailUrl?: string
-  url?: string
+  originalUrl?: string
   materialUrl?: string
   name?: string
 }
@@ -100,7 +100,9 @@ const normalizedType = computed(() => {
 
 // 获取缩略图URL
 const thumbnailSrc = computed(() => {
-  return props.material?.thumbnailUrl || props.material?.url || props.material?.materialUrl
+  return props.material?.thumbnailUrl || (normalizedType.value === 'IMAGE'
+    ? props.material?.originalUrl || props.material?.materialUrl
+    : undefined)
 })
 </script>
 

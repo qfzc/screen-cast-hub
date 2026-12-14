@@ -7,7 +7,6 @@
       </div>
 
       <a-form
-        ref="formRef"
         :model="loginForm"
         :rules="rules"
         class="login-form"
@@ -17,6 +16,8 @@
           <a-input
             v-model:value="loginForm.username"
             :placeholder="t('login.usernamePlaceholder')"
+            :aria-label="t('login.username')"
+            autocomplete="username"
             size="large"
           >
             <template #prefix><UserOutlined /></template>
@@ -27,8 +28,9 @@
           <a-input-password
             v-model:value="loginForm.password"
             :placeholder="t('login.passwordPlaceholder')"
+            :aria-label="t('login.password')"
+            autocomplete="current-password"
             size="large"
-            @pressEnter="handleLogin"
           >
             <template #prefix><LockOutlined /></template>
           </a-input-password>
@@ -49,29 +51,30 @@
 
       <!-- Language Switcher -->
       <div class="lang-switcher">
-        <a-button type="link" @click="toggleLanguage">
-          {{ locale === 'zh-CN' ? 'English' : '中文' }}
+        <a-button type="link" :lang="locale === 'zh-CN' ? 'en' : 'zh-CN'" @click="toggleLanguage">
+          {{ locale === 'zh-CN' ? t('common.english') : t('common.chinese') }}
         </a-button>
+        <a-button type="link" :href="locale === 'zh-CN' ? '/' : '/en/'">{{ t('login.about') }}</a-button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { message, type FormInstance } from 'ant-design-vue'
+import { message } from 'ant-design-vue'
 import { UserOutlined, LockOutlined } from '@ant-design/icons-vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/store/auth'
 import { setLocale } from '@/locales'
+import { validationMessage } from '@/locales/format'
 
 const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 
-const formRef = ref<FormInstance>()
 const loading = ref(false)
 
 const loginForm = reactive({
@@ -79,20 +82,19 @@ const loginForm = reactive({
   password: ''
 })
 
-const rules = computed(() => ({
+const rules = {
   username: [
-    { required: true, message: t('login.usernameRequired') }
+    { required: true, message: validationMessage('login.usernameRequired') }
   ],
   password: [
-    { required: true, message: t('login.passwordRequired') },
-    { min: 6, message: t('login.passwordMinLength') }
+    { required: true, message: validationMessage('login.passwordRequired') },
+    { min: 6, message: validationMessage('login.passwordMinLength') }
   ]
-}))
+}
 
 function toggleLanguage() {
   const newLocale = locale.value === 'zh-CN' ? 'en-US' : 'zh-CN'
   setLocale(newLocale)
-  window.location.reload()
 }
 
 async function handleLogin() {
@@ -117,12 +119,12 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #f7faff, #ddeaff);
 }
 
 .login-box {
-  width: 400px;
-  padding: 40px;
+  width: min(400px, 92%);
+  padding: clamp(20px, 6vw, 40px);
   background: #fff;
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
@@ -141,7 +143,7 @@ async function handleLogin() {
 
 .login-header p {
   font-size: 14px;
-  color: #909399;
+  color: #485c73;
 }
 
 .login-form {
@@ -153,7 +155,10 @@ async function handleLogin() {
 }
 
 .lang-switcher {
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   margin-top: 16px;
 }
 </style>

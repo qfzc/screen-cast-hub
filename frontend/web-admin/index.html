@@ -1,13 +1,73 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>智屏管理系统</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/src/assets/images/logo.png" />
+    <link rel="stylesheet" href="/src/styles/home.css" />
+    <script type="module" src="/src/home.ts"></script>
   </head>
   <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <header>
+      <a class="brand" href="/"><img src="/src/assets/images/logo.png" width="36" height="36" alt="" />Screen Cast Hub</a>
+      <nav aria-label="主导航">
+        <a href="/en/" lang="en" hreflang="en">English</a>
+        <a href="/login?lang=zh-CN">登录</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <h1>
+            <span class="eyebrow">Android TV 开源数字标牌系统</span>
+            一处发布，<br /><span>多屏播放。</span>
+          </h1>
+          <p class="summary">用 Screen Cast Hub 管理门店、展厅和办公区的电视。在浏览器里编排图片、视频和 PDF，一次发布到多台设备。</p>
+          <div class="actions">
+            <a class="primary" href="/login?lang=zh-CN">进入控制台 <span aria-hidden="true">→</span></a>
+            <a href="https://github.com/qfzc/screen-cast-hub/blob/main/README.zh.md#快速开始">自建部署指南 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="screens">
+          <div class="wide"><img src="/tv-playback.jpg" alt="横屏电视播放山间湖泊的风景照片" width="958" height="612" fetchpriority="high" /></div>
+          <div class="tall"><img src="/tv-playback.jpg" alt="竖屏展示城市夜景" width="958" height="612" /></div>
+        </div>
+      </section>
+      <section class="steps" aria-label="使用流程">
+        <article>
+          <h2>绑定电视</h2>
+          <p>在 Android TV 上打开播放器，将屏幕上的绑定码输入控制台。为每台电视按门店或位置命名，随时查看在线状态。</p>
+        </article>
+        <article>
+          <h2>编排播放列表</h2>
+          <p>上传菜单、宣传视频或展览资料，拖动调整播放顺序，设置停留时间和转场效果。</p>
+        </article>
+        <article>
+          <h2>远程更新内容</h2>
+          <p>选择一台或多台设备发布内容。电视下载后在本地循环播放，手机和电脑都可以断开连接。</p>
+        </article>
+      </section>
+      <section class="faq">
+        <h2>常见问题</h2>
+        <div>
+          <details>
+            <summary>门店断网后，电视还能播放吗？</summary>
+            <p>正在播放的列表中，已下载到电视的文件可以继续播放。接收新内容和上报设备状态需要联网。</p>
+          </details>
+          <details>
+            <summary>怎样在电视上循环播放 PowerPoint？</summary>
+            <p>将演示文稿导出为 PDF，上传到素材库后加入播放列表。电视会逐页播放。自建服务器配置 Gotenberg 后，也可以在上传时将 PPT 或 PPTX 转成 PDF。</p>
+          </details>
+          <details>
+            <summary>如何在公司内网部署数字标牌系统？</summary>
+            <p>在内网部署 Spring Boot 服务和网页控制台，确保电视能访问服务器和素材存储，再安装 Android TV 播放器并绑定设备。<a href="https://github.com/qfzc/screen-cast-hub/blob/main/README.zh.md#快速开始">查看自建部署步骤</a></p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Screen Cast Hub</span>
+      <a href="https://github.com/qfzc/screen-cast-hub" lang="en">GitHub <span aria-hidden="true">↗</span></a>
+    </footer>
   </body>
 </html>

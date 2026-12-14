@@ -59,7 +59,7 @@
           </template>
           <template v-if="column.key === 'status'">
             <a-tag :color="getStatusColor(record.status)">
-              {{ record.statusDesc }}
+              {{ taskStatus(record.status) }}
             </a-tag>
           </template>
           <template v-if="column.key === 'publishedAt'">
@@ -73,7 +73,7 @@
           </template>
           <template v-if="column.key === 'action'">
             <a-space>
-              <a-button type="link" @click="showDetail(record)">
+              <a-button type="link" @click="showDetail(record.id)">
                 {{ t('common.detail') }}
               </a-button>
               <a-popconfirm
@@ -96,10 +96,10 @@
         <a-descriptions-item :label="t('publish.batchId')">{{ currentRecord.batchId }}</a-descriptions-item>
         <a-descriptions-item :label="t('common.status')">
           <a-tag :color="getStatusColor(currentRecord.status)">
-            {{ currentRecord.statusDesc }}
+            {{ taskStatus(currentRecord.status) }}
           </a-tag>
         </a-descriptions-item>
-        <a-descriptions-item :label="t('publish.materialCount')">{{ currentRecord.itemCount || 0 }} {{ t('common.items') }}</a-descriptions-item>
+        <a-descriptions-item :label="t('publish.materialCount')">{{ t('publish.itemCount', { count: currentRecord.itemCount || 0 }) }}</a-descriptions-item>
         <a-descriptions-item :label="t('publish.device')">
           {{ currentRecord.deviceName || `${t('publish.device')} ${currentRecord.deviceId}` }}
         </a-descriptions-item>
@@ -120,16 +120,15 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import { useI18n } from 'vue-i18n'
+import { formatTime, taskStatus } from '@/locales/format'
 import { publishApi, type PublishRecord } from '@/api/publish'
 import { useDeviceStore } from '@/store/device'
-import dayjs from 'dayjs'
+import type { Dayjs } from 'dayjs'
 
 const { t } = useI18n()
-const route = useRoute()
 const deviceStore = useDeviceStore()
 
 const loading = ref(false)
@@ -139,21 +138,21 @@ const currentPage = ref(1)
 const pageSize = ref(10)
 const filterStatus = ref('')
 const filterDeviceId = ref<number | undefined>()
-const filterDateRange = ref<any[]>([])
+const filterDateRange = ref<[Dayjs, Dayjs]>()
 
 const detailVisible = ref(false)
 const currentRecord = ref<PublishRecord | null>(null)
 
 const columns = computed(() => [
-  { title: t('publish.taskId'), dataIndex: 'id', key: 'id', width: 80 },
+  { title: t('publish.taskId'), dataIndex: 'id', key: 'id', width: 96 },
   { title: t('publish.taskName'), key: 'taskName', width: 150 },
   { title: t('publish.device'), key: 'device', width: 150 },
   { title: t('publish.materialCount'), key: 'itemCount', width: 100 },
   { title: t('common.status'), key: 'status', width: 100 },
-  { title: t('publish.publishTime'), key: 'publishedAt', width: 160 },
-  { title: t('publish.completeTime'), key: 'completedAt', width: 160 },
-  { title: t('common.createTime'), key: 'createdAt', width: 160 },
-  { title: t('common.action'), key: 'action', width: 120, fixed: 'right' }
+  { title: t('publish.publishTime'), key: 'publishedAt', width: 216 },
+  { title: t('publish.completeTime'), key: 'completedAt', width: 216 },
+  { title: t('common.createTime'), key: 'createdAt', width: 216 },
+  { title: t('common.action'), key: 'action', width: 168, fixed: 'right' as const }
 ])
 
 const pagination = computed(() => ({
@@ -176,10 +175,6 @@ const getStatusColor = (status: number) => {
   return colors[status] || 'default'
 }
 
-const formatTime = (time: string) => {
-  return dayjs(time).format('YYYY-MM-DD HH:mm:ss')
-}
-
 const fetchRecords = async () => {
   loading.value = true
   try {
@@ -189,10 +184,8 @@ const fetchRecords = async () => {
       status: filterStatus.value || undefined,
       deviceId: filterDeviceId.value
     })
-    if (res.success) {
-      records.value = res.data.list || []
-      total.value = res.data.total || 0
-    }
+    records.value = res.data.list || []
+    total.value = res.data.total || 0
   } catch (error: any) {
     message.error(error.message || t('publish.fetchRecordsFailed'))
   } finally {
@@ -211,18 +204,16 @@ const handleTableChange = (pag: any) => {
   fetchRecords()
 }
 
-const showDetail = (record: PublishRecord) => {
-  currentRecord.value = record
-  detailVisible.value = true
+const showDetail = (id: number) => {
+  currentRecord.value = records.value.find(record => record.id === id) ?? null
+  detailVisible.value = !!currentRecord.value
 }
 
 const handleCancel = async (taskId: number) => {
   try {
-    const res = await publishApi.cancel(taskId)
-    if (res.success) {
-      message.success(t('publish.taskCancelled'))
-      fetchRecords()
-    }
+    await publishApi.cancel(taskId)
+    message.success(t('publish.taskCancelled'))
+    fetchRecords()
   } catch (error: any) {
     message.error(error.message || t('publish.cancelFailed'))
   }

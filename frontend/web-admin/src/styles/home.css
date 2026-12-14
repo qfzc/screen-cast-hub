@@ -1,0 +1,141 @@
+:root {
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #0e213c;
+  --blue: #0958d9;
+  --muted: #485c73;
+  --line: #dce4ed;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse 55% 50% at 80% 34%, #e0edff, transparent), #fcfdff;
+}
+
+body > * {
+  width: min(88%, 1184px);
+  margin-inline: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+a:hover { color: var(--blue); }
+a:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+header, footer, nav, .brand, .actions, .primary { display: flex; align-items: center; }
+header, footer { justify-content: space-between; }
+header { padding-block: 24px; }
+.brand { gap: 10px; font-size: 20px; letter-spacing: -.04em; }
+nav { gap: 28px; font-size: 15px; }
+nav a { padding-block: 10px; }
+nav a:last-child { color: var(--blue); }
+nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.hero {
+  display: grid;
+  grid-template-columns: 46fr 54fr;
+  align-items: center;
+  gap: 5%;
+  padding-block: clamp(64px, 8vw, 120px);
+}
+
+.eyebrow {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+h1 {
+  font-size: clamp(48px, 5.45vw, 74px);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  margin-bottom: 24px;
+}
+h1:lang(zh) { line-height: 1.2; letter-spacing: -.035em; }
+h1 span { color: var(--blue); }
+.summary { font-size: clamp(16px, 1.35vw, 18px); color: var(--muted); max-width: 29em; text-wrap: pretty; }
+.actions { margin-top: 32px; gap: 12px 24px; flex-wrap: wrap; }
+.primary {
+  border-radius: 8px;
+  background: var(--blue);
+  color: white;
+  padding: 12px 22px;
+  gap: 18px;
+  box-shadow: 0 5px 14px #0958d925;
+}
+.primary:hover { color: white; background: #003eb3; }
+.actions span { font-size: 1.2em; line-height: 1; }
+
+.screens { position: relative; aspect-ratio: 1.55; isolation: isolate; }
+.screens > div {
+  position: absolute;
+  overflow: hidden;
+  border: clamp(4px, .52vw, 7px) solid #141c29;
+  border-radius: 2%;
+  outline: 1px solid #505761;
+  box-shadow: 0 24px 30px -16px #182e5259, 0 4px 10px #1627401f;
+}
+.wide { width: 82%; aspect-ratio: 16/10; top: 4%; }
+.tall { width: 32%; aspect-ratio: 9/16; right: 0; bottom: 0; }
+.screens img { display: block; height: 100%; object-fit: cover; }
+.wide img { width: 155%; object-position: left; }
+.tall img { width: 100%; object-position: right; }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6%;
+  padding-block: 48px 64px;
+  border-top: 1px solid var(--line);
+  counter-reset: step;
+}
+.steps article { counter-increment: step; }
+h2 { font-size: 21px; letter-spacing: -.025em; line-height: 1.35; margin-bottom: 12px; }
+.steps h2::before {
+  content: counter(step, decimal-leading-zero);
+  color: var(--blue);
+  font: 600 15px ui-monospace, monospace;
+  margin-right: 12px;
+  vertical-align: 2px;
+}
+.steps p, .faq p { color: var(--muted); }
+.faq {
+  display: grid;
+  grid-template-columns: 29.33% 1fr;
+  gap: 6%;
+  padding-block: 48px;
+  border-top: 1px solid var(--line);
+}
+.faq h2 { font-size: 26px; margin-top: 10px; }
+details + details { border-top: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; padding-block: 14px; }
+summary::marker, summary:hover, .faq a { color: var(--blue); }
+.faq a { text-decoration: underline; text-underline-offset: 3px; }
+.faq p { padding-bottom: 16px; }
+footer { font-size: 14px; padding-block: 24px; border-top: 1px solid var(--line); color: var(--muted); }
+
+@media (max-width: 900px) {
+  body > * { width: min(89%, 620px); }
+  .hero, .steps, .faq { grid-template-columns: 1fr; gap: 32px; padding-block: 40px; }
+  .faq { gap: 0; }
+  h1 { font-size: clamp(40px, 10.5vw, 66px); }
+  .screens { width: 92%; margin: 0 auto; }
+  .summary { max-width: none; }
+  header { padding-block: 14px; }
+}
+
+@media (max-width: 480px) {
+  nav { gap: 14px; font-size: 14px; }
+  .brand { font-size: 16px; gap: 6px; }
+  .brand img { width: 28px; height: 28px; }
+  .actions { font-size: 14px; gap: 14px; }
+  .primary { padding: 12px; gap: 10px; }
+  .screens { width: 100%; }
+}

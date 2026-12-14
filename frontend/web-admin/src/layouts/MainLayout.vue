@@ -9,7 +9,7 @@
       class="sidebar"
     >
       <div class="logo">
-        <img src="@/assets/images/logo.png" alt="Logo" class="logo-img" />
+        <img src="@/assets/images/logo.png" :alt="isCollapse ? t('login.title') : ''" class="logo-img" />
         <span v-if="!isCollapse" class="logo-text">{{ t('login.title') }}</span>
       </div>
       <div class="menu-wrapper">
@@ -65,7 +65,7 @@
           </span>
           <a-breadcrumb>
             <a-breadcrumb-item>
-              <router-link to="/">{{ t('menu.home') }}</router-link>
+              <router-link to="/dashboard">{{ t('menu.home') }}</router-link>
             </a-breadcrumb-item>
             <a-breadcrumb-item v-if="currentTitle">{{ currentTitle }}</a-breadcrumb-item>
           </a-breadcrumb>
@@ -73,18 +73,18 @@
         <div class="header-right">
           <!-- Language Switcher -->
           <a-dropdown>
-            <span class="lang-dropdown">
+            <button type="button" class="lang-dropdown" :aria-label="t('common.language')">
               <GlobalOutlined />
-              <span class="lang-text">{{ locale === 'zh-CN' ? '中文' : 'EN' }}</span>
+              <span class="lang-text">{{ locale === 'zh-CN' ? t('common.chinese') : t('common.english') }}</span>
               <DownOutlined />
-            </span>
+            </button>
             <template #overlay>
               <a-menu @click="handleLanguageChange">
                 <a-menu-item key="zh-CN" :class="{ 'ant-dropdown-menu-item-selected': locale === 'zh-CN' }">
-                  中文
+                  <span lang="zh-CN">{{ t('common.chinese') }}</span>
                 </a-menu-item>
                 <a-menu-item key="en-US" :class="{ 'ant-dropdown-menu-item-selected': locale === 'en-US' }">
-                  English
+                  <span lang="en">{{ t('common.english') }}</span>
                 </a-menu-item>
               </a-menu>
             </template>
@@ -94,7 +94,7 @@
           <a-dropdown>
             <span class="user-dropdown">
               <UserOutlined />
-              {{ authStore.user?.username || t('menu.user') }}
+              {{ authStore.user?.name || t('menu.user') }}
               <DownOutlined />
             </span>
             <template #overlay>
@@ -120,7 +120,7 @@ import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/store/auth'
-import { setLocale } from '@/locales'
+import { isLocale, setLocale } from '@/locales'
 import {
   HomeOutlined,
   DesktopOutlined,
@@ -150,22 +150,18 @@ watch(() => route.path, (newPath) => {
   selectedKeys.value = [newPath]
 })
 
-function handleMenuClick({ key }: { key: string }) {
-  router.push(key)
+function handleMenuClick({ key }: { key: string | number }) {
+  if (typeof key === 'string') router.push(key)
 }
 
-function handleCommand({ key }: { key: string }) {
+function handleCommand({ key }: { key: string | number }) {
   if (key === 'logout') {
     authStore.logout()
   }
 }
 
-function handleLanguageChange({ key }: { key: string }) {
-  if (key === 'zh-CN' || key === 'en-US') {
-    setLocale(key)
-    // Reload the page to apply Ant Design locale
-    window.location.reload()
-  }
+function handleLanguageChange({ key }: { key: string | number }) {
+  if (isLocale(key)) setLocale(key)
 }
 </script>
 
@@ -190,15 +186,15 @@ function handleLanguageChange({ key }: { key: string }) {
   justify-content: center;
   gap: 10px;
   color: #fff;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
   background-color: #002140;
   padding: 0 16px;
 }
 
 .logo-img {
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -241,6 +237,8 @@ function handleLanguageChange({ key }: { key: string }) {
 }
 
 .lang-dropdown {
+  background: transparent;
+  border: 0;
   display: flex;
   align-items: center;
   gap: 6px;

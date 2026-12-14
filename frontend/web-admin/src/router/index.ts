@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/store/auth'
+import { isLocale, setLocale } from '@/locales'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -8,7 +9,7 @@ const router = createRouter({
       path: '/login',
       name: 'Login',
       component: () => import('@/views/Login.vue'),
-      meta: { requiresAuth: false }
+      meta: { requiresAuth: false, title: 'login.login' }
     },
     {
       path: '/',
@@ -91,6 +92,13 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to, _from, next) => {
+  // Consume the public page's language once, keeping any protected deep link.
+  if (to.name === 'Login' && isLocale(to.query.lang)) {
+    setLocale(to.query.lang)
+    next({ path: to.path, query: { ...to.query, lang: undefined }, hash: to.hash, replace: true })
+    return
+  }
+
   const authStore = useAuthStore()
 
   // 如果有 token 但没有用户信息，先获取用户信息

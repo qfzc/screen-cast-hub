@@ -29,7 +29,7 @@
               :min="1"
               :max="3600"
             />
-            <span style="margin-left: 8px; color: #909399;">{{ t('common.seconds') }}</span>
+            <span style="margin-left: 8px; color: #909399;">{{ t('common.seconds', playlist.playInterval) }}</span>
           </a-form-item>
           <a-form-item :label="t('content.loopPlay')">
             <a-switch v-model:checked="playlist.loopPlay" />
@@ -71,7 +71,7 @@
               <div class="item-info">
                 <div class="item-name">{{ element.materialName }}</div>
                 <div class="item-meta">
-                  <span>{{ t('content.duration') }}: {{ element.duration }}{{ t('common.seconds') }}</span>
+                  <span>{{ t('content.duration') }}: {{ t('common.duration', { count: element.duration }) }}</span>
                   <a-divider type="vertical" />
                   <span>{{ t('content.fitMode') }}: {{ getFitModeText(element.fitMode) }}</span>
                   <a-divider type="vertical" />
@@ -126,9 +126,9 @@
             @change="fetchMaterials"
           >
             <a-select-option value="">{{ t('common.all') }}</a-select-option>
-            <a-select-option value="IMAGE">{{ t('content.image') }}</a-select-option>
-            <a-select-option value="VIDEO">{{ t('content.video') }}</a-select-option>
-            <a-select-option value="PDF">{{ t('content.pdf') }}</a-select-option>
+            <a-select-option value="image">{{ t('content.image') }}</a-select-option>
+            <a-select-option value="video">{{ t('content.video') }}</a-select-option>
+            <a-select-option value="pdf">{{ t('content.pdf') }}</a-select-option>
           </a-select>
           <a-button type="link" @click="goToMaterialUpload">
             <UploadOutlined />
@@ -192,7 +192,7 @@
             :min="1"
             :max="3600"
           />
-          <span style="margin-left: 8px; color: #909399;">{{ t('common.seconds') }}</span>
+          <span style="margin-left: 8px; color: #909399;">{{ t('common.seconds', currentEditItem.duration) }}</span>
         </a-form-item>
         <a-form-item :label="t('content.transitionLabel')">
           <a-radio-group v-model:value="currentEditItem.transition">
@@ -211,6 +211,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
+import { formatSize } from '@/locales/format'
 import {
   ArrowLeftOutlined,
   PlusOutlined,
@@ -259,12 +260,6 @@ const showItemSettings = ref(false)
 const currentEditIndex = ref(-1)
 const currentEditItem = ref<PlaylistItem | null>(null)
 
-function formatSize(bytes: number) {
-  if (bytes < 1024) return bytes + ' B'
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
-  return (bytes / 1024 / 1024).toFixed(1) + ' MB'
-}
-
 function getFitModeText(mode: string) {
   const map: Record<string, string> = {
     FILL: t('content.fitFill'),
@@ -311,7 +306,7 @@ async function fetchPlaylist() {
     const res = await playlistApi.getPlaylist(id)
     Object.assign(playlist, res.data)
   } catch (error: any) {
-    console.error(t('content.fetchPlaylistFailed'), error)
+    message.error(error.message || t('content.fetchPlaylistFailed'))
   } finally {
     loading.value = false
   }
@@ -350,7 +345,7 @@ function confirmMaterialSelect() {
           materialId: material.id,
           materialName: material.name,
           materialType: material.type,
-          materialUrl: material.url,
+          materialUrl: material.convertedUrl || material.originalUrl,
           thumbnailUrl: material.thumbnailUrl,
           sortOrder: playlist.items.length,
           fitMode: 'FILL',

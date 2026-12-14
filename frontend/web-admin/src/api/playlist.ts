@@ -1,12 +1,13 @@
 import { get, put } from './request'
 import type { ApiResponse } from './request'
+import type { Material } from './material'
 
 // 播放列表项 - 与后端 PlaylistItem 对应
 export interface PlaylistItem {
   id: number
   materialId: number
   materialName: string
-  materialType: 'IMAGE' | 'VIDEO' | 'PDF'
+  materialType: Material['type']
   materialUrl: string
   thumbnailUrl?: string
   sortOrder: number

@@ -46,19 +46,19 @@
           </template>
           <template v-if="column.key === 'status'">
             <a-tag :color="getStatusColor(record.status)">
-              {{ getStatusText(record.status) }}
+              {{ deviceStatus(record.status) }}
             </a-tag>
           </template>
           <template v-if="column.key === 'lastHeartbeat'">
-            {{ formatTime(record.lastHeartbeat) }}
+            {{ formatTime(record.onlineAt) }}
           </template>
           <template v-if="column.key === 'createdAt'">
             {{ formatTime(record.createdAt) }}
           </template>
           <template v-if="column.key === 'action'">
             <a-space>
-              <a-button type="link" @click="showRenameDialog(record)">{{ t('common.rename') }}</a-button>
-              <a-button type="link" @click="goToPublish(record)">{{ t('device.publish') }}</a-button>
+              <a-button type="link" @click="showRenameDialog(record.id, record.name)">{{ t('common.rename') }}</a-button>
+              <a-button type="link" @click="goToPublish(record.id)">{{ t('device.publish') }}</a-button>
               <a-popconfirm
                 :title="t('device.unbindConfirm')"
                 @confirm="handleUnbind(record.id)"
@@ -99,9 +99,9 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { message, type FormInstance } from 'ant-design-vue'
 import { useI18n } from 'vue-i18n'
+import { deviceStatus, formatTime, validationMessage } from '@/locales/format'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import { useDeviceStore } from '@/store/device'
-import type { Device } from '@/api/device'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -113,12 +113,12 @@ const filterStatus = ref<number | undefined>()
 const searchKeyword = ref('')
 
 const columns = computed(() => [
-  { title: 'ID', dataIndex: 'id', key: 'id', width: 80 },
+  { title: 'ID', dataIndex: 'id', key: 'id', width: 96 },
   { title: t('device.deviceName'), dataIndex: 'name', key: 'name' },
   { title: t('device.bindCode'), dataIndex: 'bindCode', key: 'bindCode', width: 120 },
   { title: t('common.status'), dataIndex: 'status', key: 'status', width: 100 },
-  { title: t('device.lastHeartbeat'), dataIndex: 'lastHeartbeat', key: 'lastHeartbeat', width: 180 },
-  { title: t('common.createTime'), dataIndex: 'createdAt', key: 'createdAt', width: 180 },
+  { title: t('device.lastHeartbeat'), dataIndex: 'onlineAt', key: 'lastHeartbeat', width: 216 },
+  { title: t('common.createTime'), dataIndex: 'createdAt', key: 'createdAt', width: 216 },
   { title: t('common.actions'), key: 'action', width: 200 }
 ])
 
@@ -139,26 +139,21 @@ const bindForm = reactive({
   bindCode: '',
   name: ''
 })
-const bindRules = computed(() => ({
-  bindCode: [{ required: true, message: t('device.bindCodeRequired') }],
-  name: [{ required: true, message: t('device.deviceNameRequired') }]
-}))
+const bindRules = {
+  bindCode: [{ required: true, message: validationMessage('device.bindCodeRequired') }],
+  name: [{ required: true, message: validationMessage('device.deviceNameRequired') }]
+}
 
 // 重命名对话框
 const renameDialogVisible = ref(false)
 const renameFormRef = ref<FormInstance>()
 const renameLoading = ref(false)
-const currentDevice = ref<Device | null>(null)
+const currentDeviceId = ref<number>()
 const renameForm = reactive({
   name: ''
 })
-const renameRules = computed(() => ({
-  name: [{ required: true, message: t('device.deviceNameRequired') }]
-}))
-
-function formatTime(time: string) {
-  if (!time) return '-'
-  return new Date(time).toLocaleString('zh-CN')
+const renameRules = {
+  name: [{ required: true, message: validationMessage('device.deviceNameRequired') }]
 }
 
 function getStatusColor(status: number): string {
@@ -168,15 +163,6 @@ function getStatusColor(status: number): string {
     2: 'orange'
   }
   return colorMap[status] ?? 'default'
-}
-
-function getStatusText(status: number): string {
-  const textMap: Record<number, string> = {
-    0: t('device.unbound'),
-    1: t('device.online'),
-    2: t('device.offline')
-  }
-  return textMap[status] ?? t('device.unbound')
 }
 
 async function fetchData() {
@@ -224,9 +210,9 @@ async function handleBind() {
   }
 }
 
-function showRenameDialog(device: Device) {
-  currentDevice.value = device
-  renameForm.name = device.name
+function showRenameDialog(id: number, name: string) {
+  currentDeviceId.value = id
+  renameForm.name = name
   renameDialogVisible.value = true
 }
 
@@ -237,11 +223,11 @@ async function handleRename() {
     return
   }
 
-  if (!currentDevice.value) return
+  if (currentDeviceId.value === undefined) return
 
   renameLoading.value = true
   try {
-    await deviceStore.renameDevice(currentDevice.value.id, renameForm.name)
+    await deviceStore.renameDevice(currentDeviceId.value, renameForm.name)
     message.success(t('device.renameSuccess'))
     renameDialogVisible.value = false
     fetchData()
@@ -262,10 +248,10 @@ async function handleUnbind(id: number) {
   }
 }
 
-function goToPublish(device: Device) {
+function goToPublish(deviceId: number) {
   router.push({
     path: '/publish/create',
-    query: { deviceId: String(device.id) }
+    query: { deviceId: String(deviceId) }
   })
 }
 

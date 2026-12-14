@@ -12,10 +12,9 @@
 
       <a-upload-dragger
         v-model:fileList="fileList"
-        :autoUpload="false"
+        :before-upload="() => false"
         :accept="acceptTypes"
         :multiple="true"
-        @change="handleFileChange"
       >
         <p class="ant-upload-drag-icon">
           <InboxOutlined />
@@ -81,6 +80,7 @@ import { ref, computed } from 'vue'
 import { message, type UploadFile } from 'ant-design-vue'
 import { InboxOutlined, FileTextOutlined } from '@ant-design/icons-vue'
 import { useI18n } from 'vue-i18n'
+import { formatSize } from '@/locales/format'
 import { useMaterialStore } from '@/store/material'
 
 const { t } = useI18n()
@@ -88,33 +88,23 @@ const materialStore = useMaterialStore()
 
 const fileList = ref<UploadFile[]>([])
 const uploading = ref(false)
-const uploadingFiles = ref<Record<string, { progress: number; status: '' | 'success' | 'exception' }>>({})
-const completedFiles = ref<number[]>([])
+const uploadingFiles = ref<Record<string, { progress: number; status: 'active' | 'success' | 'exception' }>>({})
+const completedFiles = ref<string[]>([])
 
 const acceptTypes = '.jpg,.jpeg,.png,.gif,.bmp,.webp,.mp4,.webm,.mov,.pdf,.ppt,.pptx'
 
 const totalFiles = computed(() => fileList.value.length)
 
 const uploadingCount = computed(() => {
-  return Object.values(uploadingFiles.value).filter(f => f.status === '').length
+  return Object.values(uploadingFiles.value).filter(f => f.status === 'active').length
 })
 
 const pendingFiles = computed(() => {
   return fileList.value.filter(f =>
     !uploadingFiles.value[f.uid] &&
-    !completedFiles.value.includes(f.uid as number)
+    !completedFiles.value.includes(f.uid)
   )
 })
-
-function formatSize(bytes: number) {
-  if (bytes < 1024) return bytes + ' B'
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
-  return (bytes / 1024 / 1024).toFixed(1) + ' MB'
-}
-
-function handleFileChange() {
-  // 文件列表已自动更新
-}
 
 function clearFiles() {
   fileList.value = []
@@ -130,16 +120,16 @@ async function startUpload() {
   for (const file of pendingFiles.value) {
     if (!file.originFileObj) continue
 
-    uploadingFiles.value[file.uid as string] = { progress: 0, status: '' }
+    uploadingFiles.value[file.uid] = { progress: 0, status: 'active' }
 
     try {
       await materialStore.uploadMaterial(file.originFileObj, (percent) => {
-        uploadingFiles.value[file.uid as string].progress = percent
+        uploadingFiles.value[file.uid].progress = percent
       })
-      uploadingFiles.value[file.uid as string].status = 'success'
-      completedFiles.value.push(file.uid as number)
+      uploadingFiles.value[file.uid].status = 'success'
+      completedFiles.value.push(file.uid)
     } catch (error: any) {
-      uploadingFiles.value[file.uid as string].status = 'exception'
+      uploadingFiles.value[file.uid].status = 'exception'
       message.error(t('material.uploadFailed', { name: file.name, error: error.message || t('publish.unknown') }))
     }
   }

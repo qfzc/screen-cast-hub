@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/src/assets/images/logo.png" />
+    <link rel="stylesheet" href="/src/styles/home.css" />
+    <script type="module" src="/src/home.ts"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/en/"><img src="/src/assets/images/logo.png" width="36" height="36" alt="" />Screen Cast Hub</a>
+      <nav aria-label="Main navigation">
+        <a href="/" lang="zh-CN" hreflang="zh-Hans">简体中文</a>
+        <a href="/login?lang=en-US">Sign in</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <h1>
+            <span class="eyebrow">Open-source digital signage for Android TV</span>
+            One playlist.<br /><span>Many screens.</span>
+          </h1>
+          <p class="summary">Manage screens across stores, showrooms and offices with Screen Cast Hub. Arrange images, videos and PDFs in your browser and publish to multiple Android TVs at once.</p>
+          <div class="actions">
+            <a class="primary" href="/login?lang=en-US">Open console <span aria-hidden="true">→</span></a>
+            <a href="https://github.com/qfzc/screen-cast-hub#quick-start">Self-hosting guide <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="screens">
+          <div class="wide"><img src="/tv-playback.jpg" alt="A wide TV showing a mountain lake" width="958" height="612" fetchpriority="high" /></div>
+          <div class="tall"><img src="/tv-playback.jpg" alt="A portrait display showing a city at night" width="958" height="612" /></div>
+        </div>
+      </section>
+      <section class="steps" aria-label="How it works">
+        <article>
+          <h2>Pair each TV</h2>
+          <p>Open the Android TV player and enter the on-screen code in the console. Name each screen by location and check which TVs are online.</p>
+        </article>
+        <article>
+          <h2>Build a playlist</h2>
+          <p>Upload menus, product videos or exhibit guides. Drag files into order, then set how long each slide stays on screen and how it transitions.</p>
+        </article>
+        <article>
+          <h2>Publish remotely</h2>
+          <p>Choose one screen or send the playlist to several TVs. Each TV downloads and loops its content, so you can disconnect your phone or computer.</p>
+        </article>
+      </section>
+      <section class="faq">
+        <h2>Frequently asked questions</h2>
+        <div>
+          <details>
+            <summary>What happens if a store loses its connection?</summary>
+            <p>The TV can keep playing files it has already downloaded for the current playlist. It needs a connection to receive updates and report its status.</p>
+          </details>
+          <details>
+            <summary>How do I loop a PowerPoint presentation on a TV?</summary>
+            <p>Export the slides as a PDF, upload it to the media library and add it to a looping playlist. The TV displays one page at a time. A server configured with Gotenberg can also convert PPT and PPTX uploads to PDF.</p>
+          </details>
+          <details>
+            <summary>Can I host digital signage on a private network?</summary>
+            <p>Yes. Run the Spring Boot service and web console on your network. Make sure the TVs can reach the server and media storage, then install the Android TV player and pair each TV. <a href="https://github.com/qfzc/screen-cast-hub#quick-start">See setup instructions</a>.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Screen Cast Hub</span>
+      <a href="https://github.com/qfzc/screen-cast-hub">GitHub <span aria-hidden="true">↗</span></a>
+    </footer>
+  </body>
+</html>

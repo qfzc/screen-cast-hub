@@ -1,8 +1,8 @@
-# Screen Cast Hub - Smart Display Management System
+# Screen Cast Hub · Open-Source Digital Signage for Android TV
 
-**简体中文** | [English](./README.zh.md)
+**English** | [简体中文](./README.zh.md)
 
-> A multi-screen content management system designed for enterprise showrooms, retail displays, and digital signage scenarios
+> Self-hosted digital signage software for stores, showrooms and offices. Manage Android TV screens from a browser and publish playlists of images, videos and PDFs.
 
 ## 💡 Self-hosted vs Cloud Service
 
@@ -15,24 +15,17 @@
 
 ## Overview
 
-A lightweight device management solution built around the principle of **"One Screen, One Code - Scan to Manage"**.
+Update a menu board in one store or send a product video to every showroom. Each Android TV downloads its playlist and plays it locally, so you can disconnect your phone or laptop after publishing.
 
 ### Key Features
 
-- 📱 **QR Code Binding** - TV displays a QR code; scan from the admin panel to instantly bind the device
-- 📤 **Remote Publishing** - Push images, videos, PPTs, PDFs, and other media assets remotely
-- 🔄 **Auto-Transcoding** - PPT files automatically convert to PDF for seamless TV playback (Coming Soon)
-- 💾 **Local Playback** - Content downloads to device storage; no continuous phone connection required
-- 📊 **Multi-Screen Management** - Centralized control of multiple devices with group organization
+- **Device pairing** · Enter the code shown on the TV, name the screen and check its connection status.
+- **Media library** · Upload images, videos and PDFs. With Gotenberg configured, the server can also convert PowerPoint files to PDF.
+- **Playlists** · Drag items into order and set their duration, transitions and loop settings.
+- **Remote publishing** · Send content to multiple screens at once and check task status in the publishing history.
+- **English and Simplified Chinese** · Switch languages in the console without losing work in progress.
 
-### Why Not Traditional Casting?
-
-| Comparison | This Solution | Traditional Casting (AirPlay/DLNA) |
-|------------|---------------|-----------------------------------|
-| Phone Dependency | Works offline after content delivery | Requires constant connection |
-| Multi-Device Mgmt | Centralized dashboard | Point-to-point, hard to manage |
-| Document Support | PPT auto-converts to PDF | Poor or no support |
-| Network Requirements | Only needed during publishing | Required continuously |
+[Quick start](#quick-start) · [Screenshots](#screenshots) · [Public site deployment](#public-site-deployment)
 
 ---
 
@@ -54,8 +47,8 @@ A lightweight device management solution built around the principle of **"One Sc
 <img src="./assets/setting.png" alt="System Settings" width="600" />
 
 ### TV
-<img src="./assets/tv_bind.png" alt="绑定码" width="600" />
-<img src="./assets/tv_switch.png" alt="播放" width="600" />
+<img src="./assets/tv_bind.png" alt="Android TV player showing a device pairing code" width="600" />
+<img src="./assets/tv_switch.png" alt="Android TV slideshow switching between mountain and city photos" width="600" />
 
 ---
 
@@ -64,8 +57,9 @@ A lightweight device management solution built around the principle of **"One Sc
 ```
 screen-cast-hub/
 ├── backend/           # Backend Service (Spring Boot Monolith)
-├── android-tv/        # Android TV Client (Java)
-├── web-admin/         # PC Admin Dashboard (Vue 3 + Ant Design Vue)
+├── frontend/
+│   ├── android-tv/    # Android TV player (Java)
+│   └── web-admin/     # Public site and web console (Vue 3 + Ant Design Vue)
 └── README.md
 ```
 
@@ -103,7 +97,7 @@ com.opencast.screencast/
 └── util/             # Utility classes
 ```
 
-### PC Admin Dashboard (`web-admin/`)
+### Web Console (`frontend/web-admin/`)
 
 | Technology | Version | Purpose |
 |------------|---------|---------|
@@ -111,7 +105,7 @@ com.opencast.screencast/
 | Ant Design Vue | 4.2 | UI component library |
 | Pinia | 2.1 | State management |
 | Vue Router | 4.2 | Routing |
-| Vite | 5.0 | Build tooling |
+| Vite | 6 | Build tooling |
 | TypeScript | 5.6 | Type safety |
 | Axios | 1.6 | HTTP client |
 
@@ -122,13 +116,13 @@ com.opencast.screencast/
 - Content publishing (create tasks, view history)
 - Dashboard (statistics overview)
 
-**Development Port:** `5173`
+**Development Port:** `3000`
 
-### Android TV Client (`android-tv/`)
+### Android TV Client (`frontend/android-tv/`)
 
 | Technology | Version | Purpose |
 |------------|---------|---------|
-| Java | 8+ | Primary language |
+| Java | 17 | Primary language |
 | ExoPlayer | - | Video playback |
 | AndroidPdfViewer | - | PDF rendering |
 | Glide | - | Image loading |
@@ -145,13 +139,15 @@ com.opencast.screencast/
 
 ## Quick Start
 
+Start each section from the repository root. Use JDK 17 and Node.js 20 or later.
+
 ### 1. Start the Backend
 
 ```bash
 cd backend
 
-# Configure database
-# Edit src/main/resources/application.yml
+# Initialize MySQL with sql/init.sql
+# Configure the database, Redis and object storage in src/main/resources/application-local.yaml
 
 # Run
 mvn spring-boot:run
@@ -160,29 +156,35 @@ mvn spring-boot:run
 ### 2. Start the Admin Dashboard
 
 ```bash
-cd web-admin
+cd frontend/web-admin
 npm install
 npm run dev
 ```
 
-Access at: http://localhost:5173
+Open the [English home page](http://localhost:3000/en/), [Chinese home page](http://localhost:3000/) or [console sign-in](http://localhost:3000/login).
 
 ### 3. Build Android TV App
 
 ```bash
-cd android-tv
+cd frontend/android-tv
 ./gradlew assembleDebug
 ```
 
 ---
 
-## Roadmap
+## Public Site Deployment
 
-### Upcoming Features
+Set the public origin at build time. Replace the example with the scheme and host of the web frontend, without a path.
 
-| Feature | Status | Description |
-|---------|--------|-------------|
-| PPT to PDF | 📋 Planned | Integrate Gotenberg service for automatic PPT-to-PDF conversion |
+```bash
+cd frontend/web-admin
+VITE_SITE_URL=https://signage.example.com npm run build:check
+npm run test:seo
+```
+
+For Docker builds, pass `--build-arg VITE_SITE_URL=https://signage.example.com`. The build creates two static pages at `/` (Simplified Chinese) and `/en/` (English), alternate language links, social previews, `robots.txt` and a `sitemap.xml` listing only the public pages. Without a configured origin, links are relative and the sitemap is omitted.
+
+Serve `dist/` at the domain root. Follow the [Nginx configuration](./frontend/web-admin/docker/default.conf) to route sign-in and console URLs to `admin.html`, which carries a `noindex` directive. Unknown paths should return 404.
 
 ---
 

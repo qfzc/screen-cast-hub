@@ -6,7 +6,7 @@ export interface Device {
   deviceToken: string
   name: string
   bindCode: string
-  status: number // 0: offline, 1: online
+  status: number // 0: unpaired, 1: online, 2: offline
   onlineAt: string
   createdAt: string
   groupId?: number
